@@ -1,0 +1,10 @@
+{
+  "name": "proiect-serbare-craciun",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicatie web simpla pentru redarea melodiilor la serbarea de Craciun",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js"
+  }
+}

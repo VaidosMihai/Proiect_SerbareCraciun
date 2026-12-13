@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serbare de Crăciun — Melodii</title>
+  <style>
+    :root {
+      --bg: #f6f9f7;
+      --card: #ffffff;
+      --pine: #14532d;
+      --pine-light: #166534;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --play-green: #16a34a;
+      --play-green-hover: #15803d;
+      --row-active: #ecfdf5;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0%, var(--bg) 70%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(20, 83, 45, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--pine) 0%, var(--pine-light) 100%);
+      color: #ffffff;
+      padding: 22px 24px;
+      border-bottom: 4px solid #d97706;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      color: #dcfce7;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--pine);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .track-count {
+      margin-left: auto;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .now-playing {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      background: #f0fdf4;
+      border-bottom: 1px solid #bbf7d0;
+    }
+
+    .now-playing-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--pine);
+      min-width: 180px;
+      flex: 1 1 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-stop {
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: #fecaca;
+    }
+
+    .btn-stop:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .seek-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 2 1 240px;
+    }
+
+    .seek-slider {
+      flex: 1;
+      accent-color: var(--play-green);
+      cursor: pointer;
+    }
+
+    .time-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-width: 88px;
+      text-align: right;
+    }
+
+    .info-banner {
+      margin: 16px 24px 0;
+      padding: 12px 16px;
+      background: var(--gold-soft);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      color: #78350f;
+      font-size: 0.92rem;
+    }
+
+    .info-banner code {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+    }
+
+    .status-toast {
+      margin: 12px 24px 0;
+      padding: 10px 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      color: #991b1b;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-toast.visible {
+      display: block;
+    }
+
+    .table-wrap {
+      padding: 16px 24px 24px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border);
+    }
+
+    thead th:first-child {
+      width: 150px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.is-active {
+      background: var(--row-active);
+    }
+
+    tbody td {
+      padding: 14px;
+      vertical-align: middle;
+    }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 118px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #16a34a;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-play:hover {
+      background: #15803d;
+    }
+
+    .btn-play:active {
+      transform: scale(0.98);
+    }
+
+    .btn-play.is-playing {
+      background: #15803d;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .melody-input {
+      width: 100%;
+      padding: 5px 8px;
+      margin-left: -8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .melody-input:hover {
+      border-color: #cbd5e1;
+      background: #ffffff;
+    }
+
+    .melody-input:focus {
+      outline: none;
+      border-color: var(--play-green);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+
+    .melody-placeholder-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .filename-sub {
+      margin-top: 2px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    @media (max-width: 540px) {
+      .controls-bar,
+      .now-playing,
+      .table-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .info-banner,
+      .status-toast {
+        margin-left: 16px;
+        margin-right: 16px;
+      }
+
+      thead th:first-child {
+        width: 125px;
+      }
+
+      .btn-play {
+        min-width: 104px;
+        padding: 9px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Serbare de Crăciun</h1>
+      <p>Apasă butonul verde Play pentru a reda melodia dorită</p>
+    </header>
+
+    <section class="controls-bar" aria-label="Controale listă melodii">
+      <button type="button" id="reloadBtn" class="btn-secondary">
+        ↻ Reîncarcă melodiile
+      </button>
+
+      <label for="folderPicker" class="btn-secondary">
+        📂 Alege folderul Melodii
+      </label>
+      <input
+        id="folderPicker"
+        class="file-input-hidden"
+        type="file"
+        webkitdirectory
+        multiple
+        accept=".mp3,audio/mpeg"
+      />
+
+      <span id="trackCount" class="track-count">0 melodii</span>
+    </section>
+
+    <section class="now-playing" aria-label="Melodie în redare">
+      <div id="nowPlayingLabel" class="now-playing-label">
+        Nicio melodie în redare
+      </div>
+      <div class="seek-group">
+        <input
+          id="seekSlider"
+          class="seek-slider"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          step="0.1"
+          disabled
+          aria-label="Poziție redare"
+        />
+        <span id="timeDisplay" class="time-display">00:00 / 00:00</span>
+      </div>
+      <button type="button" id="stopBtn" class="btn-stop" disabled>
+        ⏹ Stop
+      </button>
+    </section>
+
+    <div id="emptyBanner" class="info-banner" hidden>
+      Nu există încă fișiere <code>.mp3</code> în folderul
+      <code>Proiect_SerbareCraciun\Melodii</code> (local sau pe GitHub pentru
+      Vercel). Copiază melodiile MP3 în acel folder și apasă
+      <strong>„Reîncarcă melodiile”</strong> (sau folosește
+      <strong>„Alege folderul Melodii”</strong> dacă ai deschis pagina direct din
+      calculator).
+    </div>
+
+    <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+
+    <section class="table-wrap" aria-label="Tabel melodii">
+      <table>
+        <thead>
+          <tr>
+            <th>Redare</th>
+            <th>Melodie</th>
+          </tr>
+        </thead>
+        <tbody id="songsTableBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <audio id="audioPlayer" preload="metadata"></audio>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_PREFIX = "serbare_craciun_label_";
+
+      const audio = document.getElementById("audioPlayer");
+      const tableBody = document.getElementById("songsTableBody");
+      const reloadBtn = document.getElementById("reloadBtn");
+      const folderPicker = document.getElementById("folderPicker");
+      const trackCountEl = document.getElementById("trackCount");
+      const emptyBanner = document.getElementById("emptyBanner");
+      const statusToast = document.getElementById("statusToast");
+      const nowPlayingLabel = document.getElementById("nowPlayingLabel");
+      const seekSlider = document.getElementById("seekSlider");
+      const timeDisplay = document.getElementById("timeDisplay");
+      const stopBtn = document.getElementById("stopBtn");
+
+      let tracks = [];
+      let activeIndex = -1;
+      let objectUrls = [];
+      let isSeeking = false;
+
+      function formatTime(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) {
+          return "00:00";
+        }
+        const total = Math.floor(seconds);
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return (
+          String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0")
+        );
+      }
+
+      function showStatus(message) {
+        if (!message) {
+          statusToast.textContent = "";
+          statusToast.classList.remove("visible");
+          return;
+        }
+        statusToast.textContent = message;
+        statusToast.classList.add("visible");
+      }
+
+      function revokeObjectUrls() {
+        for (const url of objectUrls) {
+          URL.revokeObjectURL(url);
+        }
+        objectUrls = [];
+      }
+
+      function getSavedLabel(filename, fallbackLabel) {
+        try {
+          const saved = localStorage.getItem(STORAGE_PREFIX + filename);
+          return saved && saved.trim() ? saved : fallbackLabel;
+        } catch (_err) {
+          return fallbackLabel;
+        }
+      }
+
+      function saveLabel(filename, value) {
+        try {
+          const trimmed = value.trim();
+          if (trimmed) {
+            localStorage.setItem(STORAGE_PREFIX + filename, trimmed);
+          } else {
+            localStorage.removeItem(STORAGE_PREFIX + filename);
+          }
+        } catch (_err) {
+          // Ignore storage quota / privacy mode errors.
+        }
+      }
+
+      function updateNowPlayingBar() {
+        if (activeIndex < 0 || activeIndex >= tracks.length) {
+          nowPlayingLabel.textContent = "Nicio melodie în redare";
+          seekSlider.value = "0";
+          seekSlider.disabled = true;
+          stopBtn.disabled = true;
+          timeDisplay.textContent = "00:00 / 00:00";
+          return;
+        }
+
+        const currentTrack = tracks[activeIndex];
+        const customLabel = getSavedLabel(
+          currentTrack.filename,
+          currentTrack.label
+        );
+        const stateText = audio.paused ? " (Pauză)" : " (Se redă)";
+        nowPlayingLabel.textContent = customLabel + stateText;
+        seekSlider.disabled = false;
+        stopBtn.disabled = false;
+      }
+
+      function stopPlayback() {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        activeIndex = -1;
+        updateNowPlayingBar();
+        syncTableButtons();
+      }
+
+      function syncTableButtons() {
+        const rows = tableBody.querySelectorAll("tr[data-track-index]");
+        rows.forEach((row) => {
+          const idx = Number(row.getAttribute("data-track-index"));
+          const btn = row.querySelector("button.btn-play");
+          if (!btn) {
+            return;
+          }
+          const isCurrent = idx === activeIndex;
+          const isPlaying = isCurrent && !audio.paused;
+
+          row.classList.toggle("is-active", isCurrent);
+          btn.classList.toggle("is-playing", isPlaying);
+          btn.textContent = isPlaying ? "⏸ Pauză" : "▶ Play";
+        });
+      }
+
+      function toggleTrack(index) {
+        const track = tracks[index];
+        if (!track) {
+          return;
+        }
+        showStatus("");
+
+        if (activeIndex === index) {
+          if (audio.paused) {
+            audio.play().catch(() => {
+              showStatus(
+                "Nu s-a putut reda fișierul: " + track.filename
+              );
+            });
+          } else {
+            audio.pause();
+          }
+          return;
+        }
+
+        activeIndex = index;
+        audio.src = track.url;
+        audio.currentTime = 0;
+        audio.play().catch(() => {
+          showStatus("Nu s-a putut reda fișierul: " + track.filename);
+          stopPlayback();
+        });
+        updateNowPlayingBar();
+        syncTableButtons();
+      }
+
+      function renderTable() {
+        while (tableBody.firstChild) {
+          tableBody.removeChild(tableBody.firstChild);
+        }
+
+        if (tracks.length === 0) {
+          emptyBanner.hidden = false;
+          trackCountEl.textContent = "0 melodii";
+
+          for (let i = 1; i <= 3; i++) {
+            const tr = document.createElement("tr");
+
+            const tdPlay = document.createElement("td");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-play";
+            btn.textContent = "▶ Play";
+            btn.addEventListener("click", () => {
+              showStatus(
+                "Aceasta este o poziție de exemplu. Adaugă fișiere .mp3 în folderul Proiect_SerbareCraciun\\Melodii."
+              );
+            });
+            tdPlay.appendChild(btn);
+
+            const tdLabel = document.createElement("td");
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "melody-placeholder-title";
+            titleDiv.textContent = "Melodia Nr. " + i;
+
+            const subDiv = document.createElement("div");
+            subDiv.className = "filename-sub";
+            subDiv.textContent = "(adaugă un fișier .mp3 în folderul Melodii)";
+
+            tdLabel.appendChild(titleDiv);
+            tdLabel.appendChild(subDiv);
+
+            tr.appendChild(tdPlay);
+            tr.appendChild(tdLabel);
+            tableBody.appendChild(tr);
+          }
+          return;
+        }
+
+        emptyBanner.hidden = true;
+        trackCountEl.textContent =
+          tracks.length === 1 ? "1 melodie" : tracks.length + " melodii";
+
+        tracks.forEach((track, idx) => {
+          const tr = document.createElement("tr");
+          tr.setAttribute("data-track-index", String(idx));
+
+          const tdPlay = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-play";
+          btn.textContent = "▶ Play";
+          btn.addEventListener("click", () => toggleTrack(idx));
+          tdPlay.appendChild(btn);
+
+          const tdLabel = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "melody-input";
+          input.value = getSavedLabel(track.filename, track.label);
+          input.setAttribute("aria-label", "Nume " + track.label);
+          input.placeholder = track.label;
+
+          input.addEventListener("input", () => {
+            saveLabel(track.filename, input.value);
+            if (idx === activeIndex) {
+              updateNowPlayingBar();
+            }
+          });
+
+          input.addEventListener("blur", () => {
+            if (!input.value.trim()) {
+              input.value = track.label;
+              saveLabel(track.filename, "");
+              if (idx === activeIndex) {
+                updateNowPlayingBar();
+              }
+            }
+          });
+
+          const subDiv = document.createElement("div");
+          subDiv.className = "filename-sub";
+          subDiv.textContent = track.filename;
+
+          tdLabel.appendChild(input);
+          tdLabel.appendChild(subDiv);
+
+          tr.appendChild(tdPlay);
+          tr.appendChild(tdLabel);
+          tableBody.appendChild(tr);
+        });
+
+        syncTableButtons();
+      }
+
+      async function fetchTrackList() {
+        const endpoints = ["/api/melodii", "./melodii.json"];
+        for (const endpoint of endpoints) {
+          try {
+            const response = await fetch(endpoint, { cache: "no-store" });
+            if (response.ok) {
+              return await response.json();
+            }
+          } catch (_err) {
+            // Try next endpoint.
+          }
+        }
+        throw new Error("Nu s-a putut încărca lista de melodii.");
+      }
+
+      async function loadFromServer() {
+        showStatus("");
+        if (window.location.protocol === "file:") {
+          stopPlayback();
+          revokeObjectUrls();
+          tracks = [];
+          renderTable();
+          return;
+        }
+
+        try {
+          const data = await fetchTrackList();
+          stopPlayback();
+          revokeObjectUrls();
+          tracks = Array.isArray(data.tracks) ? data.tracks : [];
+          renderTable();
+        } catch (_err) {
+          showStatus(
+            "Nu s-a putut încărca lista de melodii de la server. Verifică dacă serverul rulează sau folosește „Alege folderul Melodii”."
+          );
+        }
+      }
+
+      folderPicker.addEventListener("change", () => {
+        const selectedFiles = Array.from(folderPicker.files || []);
+        const mp3Files = selectedFiles
+          .filter((file) => file.name.toLowerCase().endsWith(".mp3"))
+          .sort((a, b) =>
+            a.name.localeCompare(b.name, "ro", {
+              numeric: true,
+              sensitivity: "base",
+            })
+          );
+
+        stopPlayback();
+        revokeObjectUrls();
+        showStatus("");
+
+        if (mp3Files.length === 0) {
+          tracks = [];
+          renderTable();
+          showStatus("Nu s-au găsit fișiere .mp3 în folderul selectat.");
+          return;
+        }
+
+        tracks = mp3Files.map((file, idx) => {
+          const url = URL.createObjectURL(file);
+          objectUrls.push(url);
+          return {
+            number: idx + 1,
+            label: "Melodia Nr. " + (idx + 1),
+            filename: file.name,
+            url,
+          };
+        });
+
+        renderTable();
+      });
+
+      reloadBtn.addEventListener("click", loadFromServer);
+      stopBtn.addEventListener("click", stopPlayback);
+
+      audio.addEventListener("play", () => {
+        updateNowPlayingBar();
+        syncTableButtons();
+      });
+
+      audio.addEventListener("pause", () => {
+        if (activeIndex >= 0) {
+          updateNowPlayingBar();
+        }
+        syncTableButtons();
+      });
+
+      audio.addEventListener("ended", () => {
+        stopPlayback();
+      });
+
+      audio.addEventListener("loadedmetadata", () => {
+        if (!isSeeking && Number.isFinite(audio.duration)) {
+          seekSlider.max = String(audio.duration || 100);
+          timeDisplay.textContent =
+            formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
+        }
+      });
+
+      audio.addEventListener("timeupdate", () => {
+        if (!isSeeking && Number.isFinite(audio.duration) && audio.duration > 0) {
+          seekSlider.max = String(audio.duration);
+          seekSlider.value = String(audio.currentTime);
+          timeDisplay.textContent =
+            formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
+        }
+      });
+
+      seekSlider.addEventListener("input", () => {
+        isSeeking = true;
+        const target = Number(seekSlider.value);
+        if (Number.isFinite(audio.duration)) {
+          timeDisplay.textContent =
+            formatTime(target) + " / " + formatTime(audio.duration);
+        }
+      });
+
+      seekSlider.addEventListener("change", () => {
+        const target = Number(seekSlider.value);
+        if (Number.isFinite(target)) {
+          audio.currentTime = target;
+        }
+        isSeeking = false;
+      });
+
+      window.addEventListener("beforeunload", revokeObjectUrls);
+
+      loadFromServer();
+    })();
+  </script>
+</body>
+</html>
