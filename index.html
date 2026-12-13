@@ -247,6 +247,191 @@
       background: var(--row-active);
     }
 
+    tbody tr.is-selected:not(.is-active) {
+      background: #fffbeb;
+    }
+
+    .row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-status-pill {
+      display: none;
+      flex-shrink: 0;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .row-status-pill.is-visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .row-status-pill.is-playing {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .row-status-pill.is-paused {
+      background: #ffedd5;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+
+    .btn-remote-qr {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .btn-remote-qr:hover {
+      background: #dcfce7;
+      border-color: #4ade80;
+    }
+
+    .remote-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .remote-badge[hidden],
+    .btn-remote-qr[hidden],
+    .qr-modal-backdrop[hidden],
+    .qr-select[hidden] {
+      display: none;
+    }
+
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .qr-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .qr-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--pine);
+      color: #ffffff;
+    }
+
+    .qr-modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .qr-close-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qr-close-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .qr-modal-body {
+      padding: 18px 20px 20px;
+      text-align: center;
+    }
+
+    .qr-select {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    .qr-box {
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-url {
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--pine);
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      word-break: break-all;
+    }
+
+    .qr-presence {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .qr-help {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: left;
+      line-height: 1.45;
+    }
+
     tbody td {
       padding: 14px;
       vertical-align: middle;
@@ -370,6 +555,12 @@
         accept=".mp3,audio/mpeg"
       />
 
+      <button type="button" id="openQrBtn" class="btn-secondary btn-remote-qr" hidden>
+        📱 Telecomandă telefon (QR)
+      </button>
+
+      <span id="remoteBadge" class="remote-badge" hidden>📱 Telefon conectat</span>
+
       <span id="trackCount" class="track-count">0 melodii</span>
     </section>
 
@@ -422,6 +613,45 @@
 
   <audio id="audioPlayer" preload="metadata"></audio>
 
+  <div id="qrModal" class="qr-modal-backdrop" hidden>
+    <div
+      class="qr-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qrModalTitle"
+    >
+      <div class="qr-modal-header">
+        <h2 id="qrModalTitle">📱 Telecomandă pe telefon</h2>
+        <button
+          type="button"
+          id="closeQrBtn"
+          class="qr-close-btn"
+          aria-label="Închide"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="qr-modal-body">
+        <select
+          id="qrIpSelect"
+          class="qr-select"
+          aria-label="Alege rețeaua Wi-Fi"
+          hidden
+        ></select>
+        <div class="qr-box">
+          <img id="qrImage" alt="Cod QR telecomandă telefon" />
+        </div>
+        <div id="qrUrlText" class="qr-url"></div>
+        <div id="qrPresenceText" class="qr-presence"></div>
+        <p class="qr-help">
+          1. Conectează telefonul și laptopul la același Wi-Fi (sau pornește Hotspot pe telefon și conectează laptopul — nu este nevoie de internet).<br />
+          2. Scanează codul QR cu camera telefonului.<br />
+          3. Dacă Windows Firewall cere permisiune pentru Node.js, apasă <strong>Allow / Permite</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -439,11 +669,25 @@
       const seekSlider = document.getElementById("seekSlider");
       const timeDisplay = document.getElementById("timeDisplay");
       const stopBtn = document.getElementById("stopBtn");
+      const openQrBtn = document.getElementById("openQrBtn");
+      const remoteBadge = document.getElementById("remoteBadge");
+      const qrModal = document.getElementById("qrModal");
+      const closeQrBtn = document.getElementById("closeQrBtn");
+      const qrIpSelect = document.getElementById("qrIpSelect");
+      const qrImage = document.getElementById("qrImage");
+      const qrUrlText = document.getElementById("qrUrlText");
+      const qrPresenceText = document.getElementById("qrPresenceText");
 
       let tracks = [];
       let activeIndex = -1;
+      let selectedIndex = -1;
       let objectUrls = [];
       let isSeeking = false;
+      let audioBlocked = false;
+      let remoteEnabled = false;
+      let remotesConnected = 0;
+      let remoteAddresses = [];
+      let audioUnlockedOnce = false;
 
       function formatTime(seconds) {
         if (!Number.isFinite(seconds) || seconds < 0) {
@@ -496,9 +740,89 @@
         }
       }
 
+      function getTrackLabel(index) {
+        if (index < 0 || index >= tracks.length) {
+          return "";
+        }
+        const track = tracks[index];
+        return getSavedLabel(track.filename, track.label);
+      }
+
+      function pushRemoteState() {
+        if (!remoteEnabled) {
+          return;
+        }
+        const hasTracks = tracks.length > 0;
+        const armedIdx =
+          hasTracks && selectedIndex >= 0 && selectedIndex < tracks.length
+            ? selectedIndex
+            : -1;
+        const currentTrack = armedIdx >= 0 ? tracks[armedIdx] : null;
+        const nextTrack =
+          armedIdx >= 0 && armedIdx + 1 < tracks.length
+            ? tracks[armedIdx + 1]
+            : null;
+        const isPlaying = activeIndex >= 0 && !audio.paused;
+        const isPaused =
+          activeIndex >= 0 && audio.paused && Boolean(audio.getAttribute("src"));
+
+        const payload = {
+          tracksCount: tracks.length,
+          selectedIndex: armedIdx,
+          selectedLabel: currentTrack
+            ? getSavedLabel(currentTrack.filename, currentTrack.label)
+            : "Nicio melodie",
+          selectedFilename: currentTrack ? currentTrack.filename : "",
+          nextLabel: nextTrack
+            ? getSavedLabel(nextTrack.filename, nextTrack.label)
+            : "",
+          isPlaying,
+          isPaused,
+          audioBlocked,
+        };
+
+        fetch("/api/remote/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).catch(() => {
+          // Ignore transient network errors.
+        });
+      }
+
+      function unlockAudioOnInteraction() {
+        if (!audioUnlockedOnce) {
+          audioUnlockedOnce = true;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              const ctx = new Ctx();
+              if (ctx.state === "suspended") {
+                ctx.resume().catch(() => {});
+              }
+              setTimeout(() => {
+                ctx.close().catch(() => {});
+              }, 200);
+            }
+          } catch (_err) {
+            // Ignore AudioContext errors.
+          }
+        }
+        if (audioBlocked) {
+          audioBlocked = false;
+          showStatus("");
+          pushRemoteState();
+        }
+      }
+
       function updateNowPlayingBar() {
         if (activeIndex < 0 || activeIndex >= tracks.length) {
-          nowPlayingLabel.textContent = "Nicio melodie în redare";
+          if (selectedIndex >= 0 && selectedIndex < tracks.length) {
+            nowPlayingLabel.textContent =
+              "Pregătită: " + getTrackLabel(selectedIndex);
+          } else {
+            nowPlayingLabel.textContent = "Nicio melodie în redare";
+          }
           seekSlider.value = "0";
           seekSlider.disabled = true;
           stopBtn.disabled = true;
@@ -506,24 +830,37 @@
           return;
         }
 
-        const currentTrack = tracks[activeIndex];
-        const customLabel = getSavedLabel(
-          currentTrack.filename,
-          currentTrack.label
-        );
+        const customLabel = getTrackLabel(activeIndex);
         const stateText = audio.paused ? " (Pauză)" : " (Se redă)";
         nowPlayingLabel.textContent = customLabel + stateText;
         seekSlider.disabled = false;
         stopBtn.disabled = false;
       }
 
-      function stopPlayback() {
+      function clearAudio() {
         audio.pause();
         audio.removeAttribute("src");
         audio.load();
         activeIndex = -1;
         updateNowPlayingBar();
+      }
+
+      function stopPlayback() {
+        clearAudio();
         syncTableButtons();
+        pushRemoteState();
+      }
+
+      function scrollSelectedRowIntoView() {
+        if (selectedIndex < 0) {
+          return;
+        }
+        const row = tableBody.querySelector(
+          'tr[data-track-index="' + selectedIndex + '"]'
+        );
+        if (row && typeof row.scrollIntoView === "function") {
+          row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
       }
 
       function syncTableButtons() {
@@ -531,16 +868,98 @@
         rows.forEach((row) => {
           const idx = Number(row.getAttribute("data-track-index"));
           const btn = row.querySelector("button.btn-play");
+          const pill = row.querySelector(".row-status-pill");
           if (!btn) {
             return;
           }
           const isCurrent = idx === activeIndex;
+          const isSelected = idx === selectedIndex;
           const isPlaying = isCurrent && !audio.paused;
+          const isPaused =
+            isCurrent && audio.paused && Boolean(audio.getAttribute("src"));
 
           row.classList.toggle("is-active", isCurrent);
+          row.classList.toggle("is-selected", isSelected);
           btn.classList.toggle("is-playing", isPlaying);
           btn.textContent = isPlaying ? "⏸ Pauză" : "▶ Play";
+
+          if (pill) {
+            pill.classList.remove("is-visible", "is-playing", "is-paused");
+            if (isPlaying) {
+              pill.textContent = "▶ Se redă";
+              pill.classList.add("is-visible", "is-playing");
+            } else if (isPaused) {
+              pill.textContent = "⏸ Pauză";
+              pill.classList.add("is-visible", "is-paused");
+            } else if (isSelected) {
+              pill.textContent = "● Pregătită";
+              pill.classList.add("is-visible");
+            } else {
+              pill.textContent = "";
+            }
+          }
         });
+      }
+
+      function handlePlayError(err, track) {
+        if (err && err.name === "NotAllowedError") {
+          audioBlocked = true;
+          clearAudio();
+          syncTableButtons();
+          showStatus(
+            "Apasă o dată oriunde pe această pagină pe laptop pentru a activa sunetul, apoi apasă din nou Play pe telefon."
+          );
+          pushRemoteState();
+          return;
+        }
+        showStatus("Nu s-a putut reda fișierul: " + track.filename);
+        stopPlayback();
+      }
+
+      function playTrackAt(index) {
+        const track = tracks[index];
+        if (!track) {
+          return;
+        }
+        showStatus("");
+        selectedIndex = index;
+        activeIndex = index;
+        audio.src = track.url;
+        audio.currentTime = 0;
+        updateNowPlayingBar();
+        syncTableButtons();
+        pushRemoteState();
+
+        audio
+          .play()
+          .then(() => {
+            audioBlocked = false;
+            updateNowPlayingBar();
+            syncTableButtons();
+            pushRemoteState();
+          })
+          .catch((err) => {
+            handlePlayError(err, track);
+          });
+      }
+
+      function resumeCurrentTrack() {
+        const track = tracks[activeIndex];
+        if (!track) {
+          return;
+        }
+        showStatus("");
+        audio
+          .play()
+          .then(() => {
+            audioBlocked = false;
+            updateNowPlayingBar();
+            syncTableButtons();
+            pushRemoteState();
+          })
+          .catch((err) => {
+            handlePlayError(err, track);
+          });
       }
 
       function toggleTrack(index) {
@@ -548,30 +967,57 @@
         if (!track) {
           return;
         }
-        showStatus("");
+        selectedIndex = index;
 
         if (activeIndex === index) {
           if (audio.paused) {
-            audio.play().catch(() => {
-              showStatus(
-                "Nu s-a putut reda fișierul: " + track.filename
-              );
-            });
+            resumeCurrentTrack();
           } else {
             audio.pause();
           }
           return;
         }
 
-        activeIndex = index;
-        audio.src = track.url;
-        audio.currentTime = 0;
-        audio.play().catch(() => {
-          showStatus("Nu s-a putut reda fișierul: " + track.filename);
-          stopPlayback();
-        });
+        playTrackAt(index);
+      }
+
+      function handlePlayPauseSelected() {
+        if (tracks.length === 0) {
+          return;
+        }
+        if (selectedIndex < 0 || selectedIndex >= tracks.length) {
+          selectedIndex = 0;
+        }
+        if (activeIndex === selectedIndex) {
+          if (audio.paused) {
+            if (audio.getAttribute("src")) {
+              resumeCurrentTrack();
+            } else {
+              playTrackAt(selectedIndex);
+            }
+          } else {
+            audio.pause();
+          }
+          return;
+        }
+        playTrackAt(selectedIndex);
+      }
+
+      function handlePreviousTrack() {
+        if (tracks.length === 0) {
+          return;
+        }
+        showStatus("");
+        clearAudio();
+        if (selectedIndex <= 0) {
+          selectedIndex = 0;
+        } else {
+          selectedIndex -= 1;
+        }
         updateNowPlayingBar();
         syncTableButtons();
+        scrollSelectedRowIntoView();
+        pushRemoteState();
       }
 
       function renderTable() {
@@ -634,6 +1080,9 @@
           tdPlay.appendChild(btn);
 
           const tdLabel = document.createElement("td");
+          const titleLine = document.createElement("div");
+          titleLine.className = "row-title-line";
+
           const input = document.createElement("input");
           input.type = "text";
           input.className = "melody-input";
@@ -643,8 +1092,9 @@
 
           input.addEventListener("input", () => {
             saveLabel(track.filename, input.value);
-            if (idx === activeIndex) {
+            if (idx === activeIndex || idx === selectedIndex) {
               updateNowPlayingBar();
+              pushRemoteState();
             }
           });
 
@@ -652,17 +1102,24 @@
             if (!input.value.trim()) {
               input.value = track.label;
               saveLabel(track.filename, "");
-              if (idx === activeIndex) {
+              if (idx === activeIndex || idx === selectedIndex) {
                 updateNowPlayingBar();
+                pushRemoteState();
               }
             }
           });
+
+          const statusPill = document.createElement("span");
+          statusPill.className = "row-status-pill";
+
+          titleLine.appendChild(input);
+          titleLine.appendChild(statusPill);
 
           const subDiv = document.createElement("div");
           subDiv.className = "filename-sub";
           subDiv.textContent = track.filename;
 
-          tdLabel.appendChild(input);
+          tdLabel.appendChild(titleLine);
           tdLabel.appendChild(subDiv);
 
           tr.appendChild(tdPlay);
@@ -750,16 +1207,18 @@
       async function loadFromServer() {
         showStatus("");
         if (window.location.protocol === "file:") {
-          stopPlayback();
+          clearAudio();
           revokeObjectUrls();
           tracks = [];
+          selectedIndex = -1;
           renderTable();
+          updateNowPlayingBar();
           return;
         }
 
         try {
           const data = await fetchTrackList();
-          stopPlayback();
+          clearAudio();
           revokeObjectUrls();
           const rawTracks = Array.isArray(data.tracks) ? data.tracks : [];
           tracks = buildMatchedTracks(
@@ -767,7 +1226,10 @@
               .filter((t) => t && typeof t.filename === "string" && typeof t.url === "string")
               .map((t) => ({ filename: t.filename, url: t.url }))
           );
+          selectedIndex = tracks.length > 0 ? 0 : -1;
           renderTable();
+          updateNowPlayingBar();
+          pushRemoteState();
         } catch (_err) {
           showStatus(
             "Nu s-a putut încărca lista de melodii de la server. Verifică dacă serverul rulează sau folosește „Alege folderul Melodii”."
@@ -781,13 +1243,16 @@
           file.name.toLowerCase().endsWith(".mp3")
         );
 
-        stopPlayback();
+        clearAudio();
         revokeObjectUrls();
         showStatus("");
 
         if (mp3Files.length === 0) {
           tracks = [];
+          selectedIndex = -1;
           renderTable();
+          updateNowPlayingBar();
+          pushRemoteState();
           showStatus("Nu s-au găsit fișiere .mp3 în folderul selectat.");
           return;
         }
@@ -802,16 +1267,151 @@
         });
 
         tracks = buildMatchedTracks(items);
+        selectedIndex = tracks.length > 0 ? 0 : -1;
 
         renderTable();
+        updateNowPlayingBar();
+        pushRemoteState();
       });
 
-      reloadBtn.addEventListener("click", loadFromServer);
+      function updatePresenceUi() {
+        if (!remoteEnabled) {
+          remoteBadge.hidden = true;
+          return;
+        }
+        if (remotesConnected > 0) {
+          remoteBadge.hidden = false;
+          remoteBadge.textContent =
+            remotesConnected === 1
+              ? "📱 1 telefon conectat"
+              : "📱 " + remotesConnected + " telefoane conectate";
+          qrPresenceText.textContent =
+            remotesConnected === 1
+              ? "🟢 1 telefon conectat acum"
+              : "🟢 " + remotesConnected + " telefoane conectate acum";
+        } else {
+          remoteBadge.hidden = true;
+          qrPresenceText.textContent = "⏳ Niciun telefon conectat încă";
+        }
+      }
+
+      function updateQrDisplay() {
+        const fallbackUrl =
+          window.location.origin + "/telecomanda";
+        const selectedUrl =
+          remoteAddresses.length > 0
+            ? qrIpSelect.value || remoteAddresses[0].url
+            : fallbackUrl;
+
+        qrUrlText.textContent = selectedUrl;
+        qrImage.src = "/api/qr?text=" + encodeURIComponent(selectedUrl);
+      }
+
+      async function initRemote() {
+        if (window.location.protocol === "file:") {
+          return;
+        }
+        try {
+          const resp = await fetch("/api/remote-info", { cache: "no-store" });
+          if (!resp.ok) {
+            return;
+          }
+          const info = await resp.json();
+          remoteEnabled = true;
+          openQrBtn.hidden = false;
+
+          remoteAddresses = Array.isArray(info.addresses) ? info.addresses : [];
+          remotesConnected = Number(info.remotesConnected) || 0;
+
+          while (qrIpSelect.firstChild) {
+            qrIpSelect.removeChild(qrIpSelect.firstChild);
+          }
+
+          if (remoteAddresses.length > 1) {
+            remoteAddresses.forEach((item) => {
+              const opt = document.createElement("option");
+              opt.value = item.url;
+              opt.textContent = item.address + " (" + item.name + ")";
+              qrIpSelect.appendChild(opt);
+            });
+            qrIpSelect.hidden = false;
+          } else {
+            qrIpSelect.hidden = true;
+          }
+
+          updateQrDisplay();
+          updatePresenceUi();
+
+          const es = new EventSource("/api/remote/events?role=player");
+          es.addEventListener("command", (event) => {
+            try {
+              const cmd = JSON.parse(event.data);
+              if (cmd.action === "play_pause") {
+                handlePlayPauseSelected();
+              } else if (cmd.action === "prev") {
+                handlePreviousTrack();
+              }
+            } catch (_err) {
+              // Ignore malformed command payload.
+            }
+          });
+
+          es.addEventListener("presence", (event) => {
+            try {
+              const presence = JSON.parse(event.data);
+              remotesConnected = Number(presence.remotesConnected) || 0;
+              updatePresenceUi();
+            } catch (_err) {
+              // Ignore malformed presence payload.
+            }
+          });
+
+          pushRemoteState();
+        } catch (_err) {
+          // Static hosting (e.g. Vercel): leave remote UI hidden.
+        }
+      }
+
+      qrIpSelect.addEventListener("change", updateQrDisplay);
+
+      openQrBtn.addEventListener("click", () => {
+        unlockAudioOnInteraction();
+        updateQrDisplay();
+        updatePresenceUi();
+        qrModal.hidden = false;
+      });
+
+      closeQrBtn.addEventListener("click", () => {
+        qrModal.hidden = true;
+      });
+
+      qrModal.addEventListener("click", (event) => {
+        if (event.target === qrModal) {
+          qrModal.hidden = true;
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !qrModal.hidden) {
+          qrModal.hidden = true;
+        }
+      });
+
+      document.addEventListener("pointerdown", unlockAudioOnInteraction, {
+        passive: true,
+      });
+
+      reloadBtn.addEventListener("click", () => {
+        unlockAudioOnInteraction();
+        loadFromServer();
+      });
       stopBtn.addEventListener("click", stopPlayback);
 
       audio.addEventListener("play", () => {
+        audioBlocked = false;
         updateNowPlayingBar();
         syncTableButtons();
+        pushRemoteState();
       });
 
       audio.addEventListener("pause", () => {
@@ -819,10 +1419,24 @@
           updateNowPlayingBar();
         }
         syncTableButtons();
+        pushRemoteState();
       });
 
       audio.addEventListener("ended", () => {
-        stopPlayback();
+        const finishedIndex = activeIndex;
+        clearAudio();
+        if (tracks.length > 0) {
+          const baseIndex = finishedIndex >= 0 ? finishedIndex : selectedIndex;
+          if (baseIndex + 1 < tracks.length) {
+            selectedIndex = baseIndex + 1;
+          } else {
+            selectedIndex = tracks.length - 1;
+          }
+        }
+        updateNowPlayingBar();
+        syncTableButtons();
+        scrollSelectedRowIntoView();
+        pushRemoteState();
       });
 
       audio.addEventListener("loadedmetadata", () => {
@@ -861,6 +1475,7 @@
 
       window.addEventListener("beforeunload", revokeObjectUrls);
 
+      initRemote();
       loadFromServer();
     })();
   </script>

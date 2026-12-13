@@ -15,6 +15,18 @@ Aplicație web simplă pentru redarea melodiilor la serbarea de Crăciun, cu un 
 - Afișează un tabel cu 2 coloane: buton verde **▶ Play / ⏸ Pauză** și **Melodia Nr. X** (cu numele fișierului dedesubt).
 - Poți redenumi fiecare melodie direct în tabel (numele se salvează local în browser).
 - Buton **⏹ Stop** și bară de derulare pentru melodia aflată în redare.
+- **Mod serbare**: când o melodie se termină, se oprește automat și pregătește melodia următoare din listă (fără să pornească singură).
+
+## Telecomandă pe telefon (Wi-Fi / Hotspot + cod QR)
+
+Funcționează fără internet, cu telefonul și laptopul conectate la aceeași rețea Wi-Fi (sau cu laptopul conectat la Hotspot-ul telefonului):
+
+1. Conectează telefonul și laptopul la aceeași rețea Wi-Fi sau pornește **Hotspot** pe telefon și conectează laptopul la el.
+2. Pornește aplicația pe laptop cu dublu-click pe `porneste.bat` (dacă Windows Firewall întreabă pentru Node.js, apasă **Allow / Permite**).
+3. Pe pagina de pe laptop, apasă butonul **„📱 Telecomandă telefon (QR)”** și scanează codul QR cu camera telefonului.
+4. Pe telefon apar două butoane mari:
+   - **▶ PLAY / ⏸ PAUZĂ** — pornește sau pune pe pauză melodia pregătită; la finalul melodiei, următoarea melodie este selectată automat și pregătită pentru următoarea apăsare.
+   - **⏮ MELODIA ANTERIOARĂ** — oprește redarea și revine la melodia anterioară.
 
 ## Publicare pe Vercel
 

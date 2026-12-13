@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  />
+  <title>Telecomandă — Serbare de Crăciun</title>
+  <style>
+    :root {
+      --bg: #0f291e;
+      --bg-card: #163a2b;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #bbf7d0;
+      --play-green: #16a34a;
+      --play-green-active: #15803d;
+      --gold: #f59e0b;
+      --danger-bg: rgba(239, 68, 68, 0.22);
+      --danger-border: rgba(252, 165, 165, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: linear-gradient(180deg, #0b2017 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100dvh;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 16px 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill.is-warn {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+    }
+
+    .pill.is-error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #fecaca;
+    }
+
+    .status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .state-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.12);
+      color: #dcfce7;
+      margin-bottom: 8px;
+    }
+
+    .state-badge.is-playing {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .state-badge.is-paused {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .track-title {
+      margin: 0;
+      font-size: clamp(1.55rem, 6vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .track-sub {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .audio-warning {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #fee2e2;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .buttons-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .btn-remote {
+      width: 100%;
+      border: none;
+      border-radius: 22px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-remote:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .btn-remote:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-play-huge {
+      flex: 2.2;
+      min-height: 165px;
+      background: var(--play-green);
+      color: #ffffff;
+      font-size: clamp(1.7rem, 7vw, 2.35rem);
+      box-shadow: 0 10px 28px rgba(22, 163, 74, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-play-huge.is-playing {
+      background: var(--play-green-active);
+      box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.35);
+    }
+
+    .btn-prev-big {
+      flex: 1;
+      min-height: 88px;
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      font-size: clamp(1.1rem, 4.5vw, 1.35rem);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-sub {
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top-bar">
+      <div id="connPill" class="pill is-warn">🔴 Se conectează...</div>
+      <div id="wakePill" class="pill">💡 Ține ecranul aprins</div>
+    </div>
+
+    <section class="status-card" aria-live="polite">
+      <div id="stateBadge" class="state-badge">PREGĂTITĂ</div>
+      <h1 id="trackTitle" class="track-title">Se încarcă...</h1>
+      <p id="trackSub" class="track-sub"></p>
+    </section>
+
+    <p id="audioWarning" class="audio-warning" hidden>
+      Apasă o dată pe ecranul laptopului pentru a activa sunetul în browser.
+    </p>
+
+    <div class="buttons-wrap">
+      <button type="button" id="playPauseBtn" class="btn-remote btn-play-huge">
+        <span id="playPauseLabel">▶ PLAY</span>
+        <span id="playPauseSub" class="btn-sub">Pornește melodia selectată</span>
+      </button>
+
+      <button type="button" id="prevBtn" class="btn-remote btn-prev-big">
+        <span>⏮ MELODIA ANTERIOARĂ</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const connPill = document.getElementById("connPill");
+      const wakePill = document.getElementById("wakePill");
+      const stateBadge = document.getElementById("stateBadge");
+      const trackTitle = document.getElementById("trackTitle");
+      const trackSub = document.getElementById("trackSub");
+      const audioWarning = document.getElementById("audioWarning");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const playPauseLabel = document.getElementById("playPauseLabel");
+      const playPauseSub = document.getElementById("playPauseSub");
+      const prevBtn = document.getElementById("prevBtn");
+
+      let sseConnected = false;
+      let wakeLockSentinel = null;
+      let latestState = {
+        tracksCount: 0,
+        selectedIndex: -1,
+        selectedLabel: "Nicio melodie",
+        selectedFilename: "",
+        nextLabel: "",
+        isPlaying: false,
+        isPaused: false,
+        audioBlocked: false,
+        playerConnected: false,
+      };
+
+      async function requestWakeLock() {
+        if (!("wakeLock" in navigator) || !navigator.wakeLock) {
+          wakePill.textContent = "💡 Ține ecranul aprins";
+          return;
+        }
+        try {
+          if (wakeLockSentinel && !wakeLockSentinel.released) {
+            wakePill.textContent = "☀️ Ecran activ";
+            return;
+          }
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakePill.textContent = "☀️ Ecran activ";
+          wakeLockSentinel.addEventListener("release", () => {
+            wakePill.textContent = "💡 Ține ecranul aprins";
+          });
+        } catch (_err) {
+          wakePill.textContent = "💡 Ține ecranul aprins";
+        }
+      }
+
+      function renderConnection() {
+        connPill.classList.remove("is-warn", "is-error");
+        if (!sseConnected) {
+          connPill.textContent = "🔴 Se reconectează...";
+          connPill.classList.add("is-error");
+          return;
+        }
+        if (latestState.playerConnected) {
+          connPill.textContent = "🟢 Conectat la laptop";
+        } else {
+          connPill.textContent = "⚠️ Deschide pagina pe laptop";
+          connPill.classList.add("is-warn");
+        }
+      }
+
+      function renderState() {
+        renderConnection();
+
+        const hasTracks = Number(latestState.tracksCount) > 0;
+        const isPlaying = Boolean(latestState.isPlaying);
+        const isPaused = Boolean(latestState.isPaused);
+        const selectedIndex = Number(latestState.selectedIndex);
+
+        stateBadge.classList.remove("is-playing", "is-paused");
+        playPauseBtn.classList.toggle("is-playing", isPlaying);
+
+        if (!hasTracks) {
+          stateBadge.textContent = "FĂRĂ MELODII";
+          trackTitle.textContent = "Nu există melodii încărcate";
+          trackSub.textContent = "Adaugă fișiere .mp3 pe laptop";
+          playPauseLabel.textContent = "▶ PLAY";
+          playPauseSub.textContent = "Fără melodii";
+          playPauseBtn.disabled = true;
+          prevBtn.disabled = true;
+        } else {
+          if (isPlaying) {
+            stateBadge.textContent = "SE REDĂ";
+            stateBadge.classList.add("is-playing");
+            playPauseLabel.textContent = "⏸ PAUZĂ";
+            playPauseSub.textContent = "Apasă pentru pauză";
+          } else if (isPaused) {
+            stateBadge.textContent = "PAUZĂ";
+            stateBadge.classList.add("is-paused");
+            playPauseLabel.textContent = "▶ CONTINUĂ";
+            playPauseSub.textContent = "Apasă pentru a continua";
+          } else {
+            stateBadge.textContent = "PREGĂTITĂ";
+            playPauseLabel.textContent = "▶ PLAY";
+            playPauseSub.textContent = "Pornește melodia selectată";
+          }
+
+          trackTitle.textContent =
+            latestState.selectedLabel || "Melodia Nr. " + (selectedIndex + 1);
+
+          const parts = [];
+          if (latestState.selectedFilename) {
+            parts.push(latestState.selectedFilename);
+          }
+          if (latestState.nextLabel) {
+            parts.push("Următoarea: " + latestState.nextLabel);
+          }
+          trackSub.textContent = parts.join(" • ");
+
+          playPauseBtn.disabled = false;
+          prevBtn.disabled = selectedIndex <= 0 && !isPlaying && !isPaused;
+        }
+
+        audioWarning.hidden = !latestState.audioBlocked;
+      }
+
+      async function fetchState() {
+        try {
+          const resp = await fetch("/api/remote/state", { cache: "no-store" });
+          if (!resp.ok) {
+            return;
+          }
+          const data = await resp.json();
+          latestState = Object.assign({}, latestState, data);
+          renderState();
+        } catch (_err) {
+          // Ignore transient fetch errors; SSE will sync.
+        }
+      }
+
+      async function sendCommand(action) {
+        requestWakeLock();
+        if (navigator.vibrate) {
+          navigator.vibrate(action === "play_pause" ? 35 : 25);
+        }
+
+        try {
+          const resp = await fetch("/api/remote/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action }),
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (typeof data.delivered === "number" && data.delivered === 0) {
+              latestState.playerConnected = false;
+              renderConnection();
+            }
+          }
+        } catch (_err) {
+          sseConnected = false;
+          renderConnection();
+        }
+      }
+
+      function connectEvents() {
+        const es = new EventSource("/api/remote/events?role=remote");
+
+        es.addEventListener("open", () => {
+          sseConnected = true;
+          renderConnection();
+          fetchState();
+        });
+
+        es.addEventListener("state", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            latestState = Object.assign({}, latestState, data);
+            renderState();
+          } catch (_err) {
+            // Ignore malformed JSON.
+          }
+        });
+
+        es.addEventListener("presence", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            latestState.playerConnected = Boolean(data.playerConnected);
+            renderConnection();
+          } catch (_err) {
+            // Ignore malformed JSON.
+          }
+        });
+
+        es.addEventListener("error", () => {
+          sseConnected = false;
+          renderConnection();
+        });
+      }
+
+      playPauseBtn.addEventListener("click", () => sendCommand("play_pause"));
+      prevBtn.addEventListener("click", () => sendCommand("prev"));
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          requestWakeLock();
+          fetchState();
+        }
+      });
+
+      document.addEventListener("pointerdown", requestWakeLock, { passive: true });
+
+      requestWakeLock();
+      fetchState();
+      connectEvents();
+    })();
+  </script>
+</body>
+</html>
