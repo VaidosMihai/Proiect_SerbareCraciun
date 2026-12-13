@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { buildTracksFromFilenames } = require("./tracks");
 
 const ROOT_DIR = __dirname;
 const MELODII_DIR = path.join(ROOT_DIR, "Melodii");
@@ -18,19 +19,19 @@ fs.copyFileSync(INDEX_FILE, path.join(DIST_DIR, "index.html"));
 const entries = fs.readdirSync(MELODII_DIR, { withFileTypes: true });
 const files = entries
   .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".mp3"))
-  .map((entry) => entry.name)
-  .sort((a, b) => a.localeCompare(b, "ro", { numeric: true, sensitivity: "base" }));
+  .map((entry) => entry.name);
 
-for (const filename of files) {
-  fs.copyFileSync(path.join(MELODII_DIR, filename), path.join(DIST_MELODII_DIR, filename));
+const tracks = buildTracksFromFilenames(
+  files,
+  (filename) => "/Melodii/" + encodeURIComponent(filename)
+);
+
+for (const track of tracks) {
+  fs.copyFileSync(
+    path.join(MELODII_DIR, track.filename),
+    path.join(DIST_MELODII_DIR, track.filename)
+  );
 }
-
-const tracks = files.map((filename, idx) => ({
-  number: idx + 1,
-  label: "Melodia Nr. " + (idx + 1),
-  filename,
-  url: "/Melodii/" + encodeURIComponent(filename),
-}));
 
 fs.writeFileSync(
   path.join(DIST_DIR, "melodii.json"),

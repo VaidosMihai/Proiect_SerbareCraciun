@@ -3,6 +3,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { buildTracksFromFilenames } = require("./tracks");
 
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.PORT) || 3005;
@@ -52,15 +53,12 @@ function handleListMelodii(res) {
     const entries = fs.readdirSync(MELODII_DIR, { withFileTypes: true });
     const files = entries
       .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".mp3"))
-      .map((entry) => entry.name)
-      .sort((a, b) => a.localeCompare(b, "ro", { numeric: true, sensitivity: "base" }));
+      .map((entry) => entry.name);
 
-    const tracks = files.map((filename, idx) => ({
-      number: idx + 1,
-      label: "Melodia Nr. " + (idx + 1),
-      filename,
-      url: "/Melodii/" + encodeURIComponent(filename),
-    }));
+    const tracks = buildTracksFromFilenames(
+      files,
+      (filename) => "/Melodii/" + encodeURIComponent(filename)
+    );
 
     const payload = JSON.stringify({ tracks });
     res.writeHead(200, {

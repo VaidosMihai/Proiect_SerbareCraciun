@@ -11,6 +11,7 @@ Aplicație web simplă pentru redarea melodiilor la serbarea de Crăciun, cu un 
 ## Funcționalități
 
 - Detectează automat toate fișierele `.mp3` din folderul `Melodii`.
+- Potrivire automată după număr: `1.mp3` devine **Melodia Nr. 1**, `2.mp3` devine **Melodia Nr. 2**, ..., `10.mp3` devine **Melodia Nr. 10**, în ordine crescătoare exactă.
 - Afișează un tabel cu 2 coloane: buton verde **▶ Play / ⏸ Pauză** și **Melodia Nr. X** (cu numele fișierului dedesubt).
 - Poți redenumi fiecare melodie direct în tabel (numele se salvează local în browser).
 - Buton **⏹ Stop** și bară de derulare pentru melodia aflată în redare.
