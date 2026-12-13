@@ -1020,6 +1020,23 @@
         pushRemoteState();
       }
 
+      function handleNextTrack() {
+        if (tracks.length === 0) {
+          return;
+        }
+        showStatus("");
+        clearAudio();
+        if (selectedIndex < 0) {
+          selectedIndex = 0;
+        } else if (selectedIndex + 1 < tracks.length) {
+          selectedIndex += 1;
+        }
+        updateNowPlayingBar();
+        syncTableButtons();
+        scrollSelectedRowIntoView();
+        pushRemoteState();
+      }
+
       function renderTable() {
         while (tableBody.firstChild) {
           tableBody.removeChild(tableBody.firstChild);
@@ -1348,8 +1365,12 @@
               const cmd = JSON.parse(event.data);
               if (cmd.action === "play_pause") {
                 handlePlayPauseSelected();
+              } else if (cmd.action === "stop") {
+                stopPlayback();
               } else if (cmd.action === "prev") {
                 handlePreviousTrack();
+              } else if (cmd.action === "next") {
+                handleNextTrack();
               }
             } catch (_err) {
               // Ignore malformed command payload.

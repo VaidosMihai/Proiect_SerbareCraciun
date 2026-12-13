@@ -176,27 +176,70 @@
     }
 
     .btn-play-huge {
-      flex: 2.2;
-      min-height: 165px;
-      background: var(--play-green);
+      flex: 2;
+      min-height: 140px;
+      background: #16a34a;
       color: #ffffff;
-      font-size: clamp(1.7rem, 7vw, 2.35rem);
-      box-shadow: 0 10px 28px rgba(22, 163, 74, 0.4);
-      border: 2px solid rgba(255, 255, 255, 0.22);
+      font-size: clamp(1.65rem, 6.8vw, 2.25rem);
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-play-huge:active:not(:disabled),
+    .btn-play-huge.is-playing {
+      background: #15803d;
     }
 
     .btn-play-huge.is-playing {
-      background: var(--play-green-active);
       box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.35);
     }
 
-    .btn-prev-big {
+    .btn-stop-big {
       flex: 1;
-      min-height: 88px;
-      background: rgba(255, 255, 255, 0.13);
+      min-height: 76px;
+      background: #dc2626;
       color: #ffffff;
-      font-size: clamp(1.1rem, 4.5vw, 1.35rem);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: clamp(1.2rem, 5vw, 1.5rem);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.34);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-stop-big:active:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .nav-grid {
+      flex: 1.1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      min-height: 82px;
+    }
+
+    .btn-prev-big {
+      height: 100%;
+      background: #d97706;
+      color: #ffffff;
+      font-size: clamp(1rem, 4vw, 1.25rem);
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.32);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-prev-big:active:not(:disabled) {
+      background: #b45309;
+    }
+
+    .btn-next-big {
+      height: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: clamp(1rem, 4vw, 1.25rem);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.34);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-next-big:active:not(:disabled) {
+      background: #1d4ed8;
     }
 
     .btn-sub {
@@ -229,9 +272,19 @@
         <span id="playPauseSub" class="btn-sub">Pornește melodia selectată</span>
       </button>
 
-      <button type="button" id="prevBtn" class="btn-remote btn-prev-big">
-        <span>⏮ MELODIA ANTERIOARĂ</span>
+      <button type="button" id="stopBtn" class="btn-remote btn-stop-big">
+        <span>⏹ STOP</span>
       </button>
+
+      <div class="nav-grid">
+        <button type="button" id="prevBtn" class="btn-remote btn-prev-big">
+          <span>⏮ ANTERIOARĂ</span>
+        </button>
+
+        <button type="button" id="nextBtn" class="btn-remote btn-next-big">
+          <span>⏭ URMĂTOAREA</span>
+        </button>
+      </div>
     </div>
   </main>
 
@@ -248,7 +301,9 @@
       const playPauseBtn = document.getElementById("playPauseBtn");
       const playPauseLabel = document.getElementById("playPauseLabel");
       const playPauseSub = document.getElementById("playPauseSub");
+      const stopBtn = document.getElementById("stopBtn");
       const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
 
       let sseConnected = false;
       let wakeLockSentinel = null;
@@ -317,7 +372,9 @@
           playPauseLabel.textContent = "▶ PLAY";
           playPauseSub.textContent = "Fără melodii";
           playPauseBtn.disabled = true;
+          stopBtn.disabled = true;
           prevBtn.disabled = true;
+          nextBtn.disabled = true;
         } else {
           if (isPlaying) {
             stateBadge.textContent = "SE REDĂ";
@@ -348,7 +405,9 @@
           trackSub.textContent = parts.join(" • ");
 
           playPauseBtn.disabled = false;
+          stopBtn.disabled = !isPlaying && !isPaused;
           prevBtn.disabled = selectedIndex <= 0 && !isPlaying && !isPaused;
+          nextBtn.disabled = selectedIndex >= Number(latestState.tracksCount) - 1;
         }
 
         audioWarning.hidden = !latestState.audioBlocked;
@@ -429,7 +488,9 @@
       }
 
       playPauseBtn.addEventListener("click", () => sendCommand("play_pause"));
+      stopBtn.addEventListener("click", () => sendCommand("stop"));
       prevBtn.addEventListener("click", () => sendCommand("prev"));
+      nextBtn.addEventListener("click", () => sendCommand("next"));
 
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {

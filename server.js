@@ -533,7 +533,12 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 2048);
       const action = body && body.action;
-      if (action !== "play_pause" && action !== "prev") {
+      if (
+        action !== "play_pause" &&
+        action !== "stop" &&
+        action !== "prev" &&
+        action !== "next"
+      ) {
         sendError(res, 400, "Comandă invalidă.");
         return;
       }

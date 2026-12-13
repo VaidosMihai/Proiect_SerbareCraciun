@@ -24,9 +24,11 @@ Funcționează fără internet, cu telefonul și laptopul conectate la aceeași 
 1. Conectează telefonul și laptopul la aceeași rețea Wi-Fi sau pornește **Hotspot** pe telefon și conectează laptopul la el.
 2. Pornește aplicația pe laptop cu dublu-click pe `porneste.bat` (dacă Windows Firewall întreabă pentru Node.js, apasă **Allow / Permite**).
 3. Pe pagina de pe laptop, apasă butonul **„📱 Telecomandă telefon (QR)”** și scanează codul QR cu camera telefonului.
-4. Pe telefon apar două butoane mari:
-   - **▶ PLAY / ⏸ PAUZĂ** — pornește sau pune pe pauză melodia pregătită; la finalul melodiei, următoarea melodie este selectată automat și pregătită pentru următoarea apăsare.
-   - **⏮ MELODIA ANTERIOARĂ** — oprește redarea și revine la melodia anterioară.
+4. Pe telefon apar patru butoane mari, colorate distinct:
+   - **▶ PLAY / ⏸ PAUZĂ** (verde) — pornește sau pune pe pauză melodia pregătită; la finalul melodiei, următoarea melodie este selectată automat și pregătită pentru următoarea apăsare.
+   - **⏹ STOP** (roșu) — oprește redarea și resetează melodia curentă la început.
+   - **⏮ ANTERIOARĂ** (portocaliu) — oprește redarea și revine la melodia anterioară.
+   - **⏭ URMĂTOAREA** (albastru) — oprește redarea și selectează melodia următoare.
 
 ## Publicare pe Vercel
 
